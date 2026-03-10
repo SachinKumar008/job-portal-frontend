@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Profile - Job Portal</title>
+<link rel="stylesheet" href="assets/css/mobile-responsive.css">
+<link rel="stylesheet" href="assets/css/portal.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.profile-form{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:2rem}
+.form-section{margin-bottom:2rem}
+.form-section h3{font-size:1.1rem;font-weight:700;color:#1f2937;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:2px solid #e5e7eb}
+.form-group{margin-bottom:1.5rem}
+.form-group label{display:block;margin-bottom:0.5rem;color:#374151;font-weight:600;font-size:0.9rem}
+.form-control{width:100%;padding:0.75rem;border:2px solid #e5e7eb;border-radius:8px;font-size:1rem;font-family:inherit;transition:all .3s}
+.form-control:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+textarea.form-control{resize:vertical;min-height:100px;font-family:inherit}
+.resume-upload-box{border:2px dashed #d1d5db;padding:1.5rem;border-radius:8px;background:#f9fafb;text-align:center;transition:all .3s;margin-top:0.5rem}
+.resume-upload-box:hover{border-color:#2563eb;background:#eff6ff}
+.resume-upload-box input[type="file"]{margin:0.5rem 0}
+#current-resume{margin-top:1rem;padding:1rem;background:#dbeafe;border-radius:8px;color:#1e40af;display:none}
+#current-resume.show{display:block}
+#current-resume a{color:#2563eb;text-decoration:none;font-weight:600}
+#current-resume a:hover{text-decoration:underline}
+.btn-group{display:flex;gap:1rem;margin-top:2rem}
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:loading 1.5s infinite;border-radius:8px}
+@keyframes loading{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="logo"><div class="logo-icon">JP</div>Job Portal</a>
+    <ul class="nav-links" id="guest-nav"><li><a href="login.html" class="btn btn-primary">Login</a></li></ul>
+    <ul class="nav-links" id="logged-nav" style="display:none">
+      <li><a href="jobs.html">Browse Jobs</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><span id="user-name" style="color:#2563eb;font-weight:600;"></span></li>
+      <li><a href="#" id="logout-btn" class="btn btn-secondary">Logout</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>My Profile</h1>
+    <p>Keep your profile updated to attract better opportunities</p>
+  </div>
+</div>
+
+<div class="page-content">
+  <div class="container" style="max-width:800px;">
+    <p><a href="dashboard.html" style="color:#2563eb;text-decoration:none;">← Back to Dashboard</a></p>
+    
+    <!-- Loading State -->
+    <div id="loading" style="display:none;">
+      <div class="skeleton" style="height:400px;margin-top:1rem;"></div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" style="display:none;">
+      <div class="profile-form">
+        <h3 style="color:#ef4444;">Failed to Load Profile</h3>
+        <p>Unable to load your profile. Please try again.</p>
+        <button onclick="location.reload()" class="btn btn-primary">Retry</button>
+      </div>
+    </div>
+
+    <!-- Job Seeker Profile -->
+    <div id="jobseeker-profile" style="display:none;">
+      <div class="profile-form">
+        <form id="jobseeker-form" enctype="multipart/form-data">
+          
+          <div class="form-section">
+            <h3>Personal Information</h3>
+            <div class="form-group">
+              <label for="js_full_name">Full Name *</label>
+              <input type="text" id="js_full_name" name="full_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="js_email">Email</label>
+              <input type="email" id="js_email" class="form-control" readonly style="background:#f3f4f6;">
+            </div>
+            <div class="form-group">
+              <label for="js_phone">Phone</label>
+              <input type="tel" id="js_phone" name="phone" class="form-control" placeholder="+91 1234567890">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Professional Details</h3>
+            <div class="form-group">
+              <label for="skills">Skills</label>
+              <textarea id="skills" name="skills" class="form-control" rows="3" 
+                        placeholder="e.g., JavaScript, Python, React, Node.js, MySQL"></textarea>
+              <small style="color:#6b7280;font-size:0.85rem;">List your technical skills separated by commas</small>
+            </div>
+            <div class="form-group">
+              <label for="experience">Experience</label>
+              <textarea id="experience" name="experience" class="form-control" rows="4"
+                        placeholder="Describe your work experience, projects, and achievements"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="education">Education</label>
+              <textarea id="education" name="education" class="form-control" rows="3"
+                        placeholder="Your educational background (degree, institution, year)"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Resume / CV</h3>
+            <div class="form-group">
+              <label for="resume">Upload Resume</label>
+              <div class="resume-upload-box">
+                <p style="margin-bottom:1rem;color:#6b7280;">📄 Upload your resume (PDF, DOC, DOCX - Max 5MB)</p>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" class="form-control">
+              </div>
+              <div id="current-resume"></div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="js-save-btn" class="btn btn-primary">Save Profile</button>
+            <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Employer Profile -->
+    <div id="employer-profile" style="display:none;">
+      <div class="profile-form">
+        <form id="employer-form">
+          
+          <div class="form-section">
+            <h3>Personal Information</h3>
+            <div class="form-group">
+              <label for="emp_full_name">Your Name *</label>
+              <input type="text" id="emp_full_name" name="full_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="emp_email">Email</label>
+              <input type="email" id="emp_email" class="form-control" readonly style="background:#f3f4f6;">
+            </div>
+            <div class="form-group">
+              <label for="emp_phone">Phone</label>
+              <input type="tel" id="emp_phone" name="phone" class="form-control" placeholder="+91 1234567890">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Company Details</h3>
+            <div class="form-group">
+              <label for="company_name">Company Name *</label>
+              <input type="text" id="company_name" name="company_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="industry">Industry</label>
+              <input type="text" id="industry" name="industry" class="form-control" 
+                     placeholder="e.g., Information Technology, Healthcare, Finance">
+            </div>
+            <div class="form-group">
+              <label for="company_website">Company Website</label>
+              <input type="url" id="company_website" name="company_website" class="form-control" 
+                     placeholder="https://yourcompany.com">
+            </div>
+            <div class="form-group">
+              <label for="company_address">Company Address</label>
+              <textarea id="company_address" name="company_address" class="form-control" rows="3"
+                        placeholder="Full address of your company"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="company_description">Company Description</label>
+              <textarea id="company_description" name="company_description" class="form-control" rows="4"
+                        placeholder="Tell job seekers about your company, culture, and mission"></textarea>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="emp-save-btn" class="btn btn-primary">Update Company Profile</button>
+            <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; 2026 Job Portal - AMDOX Internship Project</p></div></div></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+const user = Auth.guard();
+const loading = document.getElementById('loading');
+const jobseekerProfile = document.getElementById('jobseeker-profile');
+const employerProfile = document.getElementById('employer-profile');
+const errorState = document.getElementById('error-state');
+
+(async function loadProfile() {
+  loading.style.display = 'block';
+  try {
+    const result = await API.getProfile();
+    loading.style.display = 'none';
+    if (!result.success) {
+      errorState.style.display = 'block';
+      return;
+    }
+    const p = result.profile;
+    if (user.user_type === 'job_seeker') {
+      jobseekerProfile.style.display = 'block';
+      document.getElementById('js_full_name').value = p.full_name || '';
+      document.getElementById('js_email').value = p.email || '';
+      document.getElementById('js_phone').value = p.phone || '';
+      document.getElementById('skills').value = p.skills || '';
+      document.getElementById('experience').value = p.experience || '';
+      document.getElementById('education').value = p.education || '';
+      if (p.resume_path) {
+        const resumeDiv = document.getElementById('current-resume');
+        resumeDiv.innerHTML = `<strong>📎 Current Resume:</strong> <a href="/${p.resume_path}" target="_blank">Download Resume</a>`;
+        resumeDiv.classList.add('show');
+      }
+      document.getElementById('jobseeker-form').addEventListener('submit', handleJobSeekerSubmit);
+    } else {
+      employerProfile.style.display = 'block';
+      document.getElementById('emp_full_name').value = p.full_name || '';
+      document.getElementById('emp_email').value = p.email || '';
+      document.getElementById('emp_phone').value = p.phone || '';
+      document.getElementById('company_name').value = p.company_name || '';
+      document.getElementById('industry').value = p.industry || '';
+      document.getElementById('company_website').value = p.company_website || '';
+      document.getElementById('company_address').value = p.company_address || '';
+      document.getElementById('company_description').value = p.company_description || '';
+      document.getElementById('employer-form').addEventListener('submit', handleEmployerSubmit);
+    }
+  } catch (error) {
+    console.error('Failed to load profile:', error);
+    loading.style.display = 'none';
+    errorState.style.display = 'block';
+  }
+})();
+
+async function handleJobSeekerSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('js-save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const formData = new FormData(e.target);
+    const response = await fetch(API.base + '/api/profile/index.php', {
+      method: 'POST',
+      headers: {
+        'X-User-Id': String(user.user_id),
+        'X-User-Type': user.user_type,
+        'X-User-Name': user.full_name,
+      },
+      body: formData
+    });
+    const result = await response.json();
+    if (result.success) {
+      UI.toast('Profile updated successfully!', 'success');
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      UI.toast(result.error || 'Failed to update profile', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Save Profile';
+    }
+  } catch (error) {
+    console.error('Update error:', error);
+    UI.toast('Failed to update profile', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Save Profile';
+  }
+}
+
+async function handleEmployerSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('emp-save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+    const result = await API.updateProfile(data);
+    if (result.success) {
+      UI.toast('Company profile updated successfully!', 'success');
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      UI.toast(result.error || 'Failed to update profile', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Update Company Profile';
+    }
+  } catch (error) {
+    console.error('Update error:', error);
+    UI.toast('Failed to update profile', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Update Company Profile';
+  }
+}
+</script>
+
+</body>
+</html>
